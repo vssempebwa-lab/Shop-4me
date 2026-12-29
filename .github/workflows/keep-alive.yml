@@ -1,0 +1,27 @@
+name: Shop Supabase activity
+
+on:
+  schedule:
+    - cron: '15 5,11,17,23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one product from Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SHOP_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SHOP_SUPABASE_ANON_KEY }}
+        run: |
+          set -eu
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          curl --fail --silent --show-error --retry 2 --max-time 20 \
+            --output /dev/null --write-out 'Supabase HTTP %{http_code}\n' \
+            "${SUPABASE_URL%/}/rest/v1/products?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY"
